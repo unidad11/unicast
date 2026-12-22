@@ -9,6 +9,7 @@
 /* Begin PBXFileReference section */
 		AA0000000000000000000001 /* Unicast.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Unicast.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000010 /* UnicastTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UnicastTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB0000000000000000000002 /* UnicastWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UnicastWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -39,6 +40,15 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		AB0000000000000000000003 /* UnicastWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = UnicastWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +66,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -65,6 +82,7 @@
 				AA0000000000000000000002 /* Unicast */,
 				AA0000000000000000000011 /* UnicastTests */,
 				AB0000000000000000000001 /* Shared */,
+				AB0000000000000000000003 /* UnicastWidget */,
 				AA0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -74,6 +92,7 @@
 			children = (
 				AA0000000000000000000001 /* Unicast.app */,
 				AA0000000000000000000010 /* UnicastTests.xctest */,
+				AB0000000000000000000002 /* UnicastWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,10 +107,12 @@
 				AA0000000000000000000008 /* Sources */,
 				AA0000000000000000000003 /* Frameworks */,
 				AA0000000000000000000009 /* Resources */,
+				AB0000000000000000000011 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AB0000000000000000000009 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000002 /* Unicast */,
@@ -127,7 +148,48 @@
 			productReference = AA0000000000000000000010 /* UnicastTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		AB0000000000000000000007 /* UnicastWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB000000000000000000000C /* Build configuration list for PBXNativeTarget "UnicastWidgetExtension" */;
+			buildPhases = (
+				AB0000000000000000000004 /* Sources */,
+				AB0000000000000000000005 /* Frameworks */,
+				AB0000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AB0000000000000000000001 /* Shared */,
+				AB0000000000000000000003 /* UnicastWidget */,
+			);
+			name = UnicastWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = UnicastWidgetExtension;
+			productReference = AB0000000000000000000002 /* UnicastWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXBuildFile section */
+		AB0000000000000000000010 /* UnicastWidgetExtension.appex in Embed */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* UnicastWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AB0000000000000000000011 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AB0000000000000000000010 /* UnicastWidgetExtension.appex in Embed */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */
 		AA000000000000000000001A /* PBXContainerItemProxy */ = {
@@ -137,6 +199,13 @@
 			remoteGlobalIDString = AA0000000000000000000006;
 			remoteInfo = Unicast;
 		};
+		AB0000000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AB0000000000000000000007;
+			remoteInfo = UnicastWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXTargetDependency section */
@@ -144,6 +213,11 @@
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000006 /* Unicast */;
 			targetProxy = AA000000000000000000001A /* PBXContainerItemProxy */;
+		};
+		AB0000000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AB0000000000000000000007 /* UnicastWidgetExtension */;
+			targetProxy = AB0000000000000000000008 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -181,6 +255,7 @@
 			targets = (
 				AA0000000000000000000006 /* Unicast */,
 				AA0000000000000000000012 /* UnicastTests */,
+				AB0000000000000000000007 /* UnicastWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -200,6 +275,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -211,6 +293,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA0000000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000000000000000000004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -395,6 +484,54 @@
 			};
 			name = Release;
 		};
+		AB000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = UnicastWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LCLP4P9UA2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "UnicastWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Unicast;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jbs.Unicast.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AB000000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = UnicastWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LCLP4P9UA2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "UnicastWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Unicast;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jbs.Unicast.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -421,6 +558,15 @@
 			buildConfigurations = (
 				AA0000000000000000000017 /* Debug */,
 				AA0000000000000000000018 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB000000000000000000000C /* Build configuration list for PBXNativeTarget "UnicastWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB000000000000000000000A /* Debug */,
+				AB000000000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
