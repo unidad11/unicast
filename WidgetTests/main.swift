@@ -47,4 +47,20 @@ check(podcastID(from: podcastURL(podcast)) == podcast, "enlace de ida y vuelta")
 check(podcastID(from: URL(string: "unicast://otra/\(podcast.uuidString)")!) == nil, "otro destino")
 check(podcastID(from: URL(string: "https://podcast/\(podcast.uuidString)")!) == nil, "otro esquema")
 check(podcastID(from: URL(string: "unicast://podcast/nada")!) == nil, "id no válido")
+check(mustReload(sameEpisode: false, itemFailed: false), "otro episodio se carga")
+check(mustReload(sameEpisode: true, itemFailed: true), "tras un fallo de red se vuelve a cargar")
+check(!mustReload(sameEpisode: true, itemFailed: false), "el mismo y sano se retoma")
+
+let started = PlaybackSample(itemReady: true, seekPending: false, isPlaying: true, time: 10)
+let later = PlaybackSample(itemReady: true, seekPending: false, isPlaying: true, time: 10.5)
+check(hasStarted(from: started, to: later), "suena y avanza")
+check(!hasStarted(from: started, to: started), "sin avanzar no cuenta")
+check(!hasStarted(from: started, to: PlaybackSample(itemReady: false, seekPending: false,
+                                                    isPlaying: true, time: 11)), "audio aún sin cargar")
+check(!hasStarted(from: started, to: PlaybackSample(itemReady: true, seekPending: true,
+                                                    isPlaying: true, time: 11)), "aún colocándose")
+
+var requests = RequestCounter()
+let first = requests.next(), second = requests.next()
+check(!requests.isLatest(first) && requests.isLatest(second), "solo manda la última petición")
 print("OK")

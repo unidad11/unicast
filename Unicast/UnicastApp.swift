@@ -95,6 +95,8 @@ struct UnicastApp: App {
         }
     }
 
+    @MainActor private static var widgetRequests = RequestCounter()
+
     /// Une el reproductor con la biblioteca y con el widget.
     @MainActor
     private static func connectPlayer(_ player: AudioPlayer, to store: AppStore) {
@@ -125,8 +127,11 @@ struct UnicastApp: App {
     /// ▶ / pausa pedido desde el widget.
     @MainActor
     private static func toggleFromWidget(_ id: UUID, player: AudioPlayer, store: AppStore) async {
+        let request = widgetRequests.next()
         if player.isPlaying, player.currentEpisode?.id == id {
             player.togglePlayPause()
+            // iOS puede dormir la app al volver: el punto tiene que estar ya en disco.
+            Persistence.flush()
             return
         }
         guard let found = store.episode(id: id) else {
@@ -137,8 +142,12 @@ struct UnicastApp: App {
         store.nowPlaying = episode
         player.play(episode)
         // Sin conexión y sin descarga no llega a sonar: que no quede marcado como sonando.
-        if await !player.waitUntilPlaying(timeout: 8), player.isPlaying { player.togglePlayPause() }
+        let started = await player.waitUntilPlaying(timeout: 8)
+        // Si mientras tanto se pidió otra cosa, esta petición ya no manda.
+        guard widgetRequests.isLatest(request), player.currentEpisode?.id == id else { return }
+        if !started, player.isPlaying { player.togglePlayPause() }
         store.save()
+        Persistence.flush()
     }
 
     var body: some Scene {

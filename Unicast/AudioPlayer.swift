@@ -164,7 +164,14 @@ final class AudioPlayer {
     /// Reproduce un episodio (desde donde se quedó).
     func play(_ episode: Episode) {
         try? AVAudioSession.sharedInstance().setActive(true)
-        if currentEpisode?.id != episode.id { prepare(episode) } else { switchToLocalFileIfAvailable() }
+        let sameEpisode = currentEpisode?.id == episode.id
+        if mustReload(sameEpisode: sameEpisode, itemFailed: itemFailed) {
+            var episode = episode
+            if sameEpisode, currentTime > 0 { episode.playbackPosition = currentTime }
+            prepare(episode)
+        } else {
+            switchToLocalFileIfAvailable()
+        }
         // Sin nada cargado no hay nada que reproducir: no dejes la app diciendo que suena.
         guard player.currentItem != nil else {
             isPlaying = false
@@ -182,18 +189,31 @@ final class AudioPlayer {
         updateNowPlaying()
     }
 
+    private var itemFailed: Bool { player.currentItem?.status == .failed }
+
+    private var sample: PlaybackSample {
+        PlaybackSample(itemReady: player.currentItem?.status == .readyToPlay, seekPending: pendingSeek != nil,
+                       isPlaying: player.timeControlStatus == .playing, time: player.currentTime().seconds)
+    }
+
     /// Espera a que el audio suene de verdad. Desde el widget hay que hacerlo antes de
     /// devolver el control a iOS, o puede dormir la app sin que haya empezado.
+    @MainActor
     func waitUntilPlaying(timeout: TimeInterval) async -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if player.timeControlStatus == .playing { return true }
+        var first: PlaybackSample?
+        while Date() < deadline, !itemFailed {
+            let latest = sample
+            if let first, hasStarted(from: first, to: latest) { return true }
+            // La referencia es la primera muestra con el audio ya cargado y colocado.
+            if first == nil, latest.itemReady, !latest.seekPending { first = latest }
             try? await Task.sleep(for: .milliseconds(200))
         }
         return false
     }
 
     func togglePlayPause() {
+        if !isPlaying, itemFailed, let episode = currentEpisode { return play(episode) }
         if !isPlaying { switchToLocalFileIfAvailable() }
         isPlaying.toggle()
         if isPlaying {
