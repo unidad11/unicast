@@ -48,12 +48,21 @@ struct LibraryView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Podcast.self) { podcast in
-                PodcastDetailView(podcast: podcast)
+                PodcastDetailView(podcast: podcast).id(podcast.id)
             }
         }
         .tint(Theme.accent)
         .sheet(isPresented: $showSettings) { SettingsView() }
         .onAppear(perform: applyPreviewIfNeeded)
+        .onChange(of: store.pendingPodcastID, initial: true) { openPendingPodcast() }
+    }
+
+    /// Abre el podcast que pidió el widget.
+    private func openPendingPodcast() {
+        guard let id = store.pendingPodcastID, let podcast = store.podcast(id: id) else { return }
+        showSettings = false
+        path = [podcast]
+        store.pendingPodcastID = nil
     }
 
     // MARK: - Contenido según la vista elegida

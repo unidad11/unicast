@@ -65,6 +65,9 @@ final class AppStore {
     /// Se llama tras cada guardado (lo usa el widget para ponerse al día).
     @ObservationIgnored var onSaved: (() -> Void)?
 
+    /// Podcast que el widget ha pedido abrir; la Biblioteca lo recoge.
+    var pendingPodcastID: UUID?
+
     // Reproductor
     var nowPlaying: Episode?
     var isPlaying: Bool = false

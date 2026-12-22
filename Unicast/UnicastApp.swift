@@ -149,6 +149,13 @@ struct UnicastApp: App {
                 .environment(downloadManager)
                 .environment(colorExtractor)
                 .preferredColorScheme(.light) // Unicast es clara por diseño (rediseño 2026)
+                .onOpenURL { url in
+                    // Toque en una carátula del widget. Un podcast que ya no se sigue no hace nada.
+                    guard let id = podcastID(from: url), store.podcast(id: id) != nil else { return }
+                    store.selectedTab = 0
+                    store.isPlayerPresented = false
+                    store.pendingPodcastID = id
+                }
                 .onChange(of: scenePhase) { _, phase in
                     downloadManager.appIsActive = (phase == .active)
                     if phase == .active {

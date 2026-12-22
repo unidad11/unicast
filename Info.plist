@@ -18,5 +18,14 @@
 		<string>Bangers-Regular.ttf</string>
 		<string>DMMono-Medium.ttf</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>unicast</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

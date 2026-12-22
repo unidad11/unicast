@@ -122,11 +122,6 @@ struct PlayButton: View {
     }
 }
 
-/// Enlace que abre un podcast dentro de Unicast.
-func podcastURL(_ id: UUID) -> URL {
-    URL(string: "unicast://podcast/\(id.uuidString)")!
-}
-
 private extension Color {
     init(hex: String) {
         let value = UInt64(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0x6B5CE7
