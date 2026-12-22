@@ -6,10 +6,18 @@ struct Podcast: Identifiable, Hashable, Codable {
     var title: String
     var author: String
     var summary: String        // descripción del autor (resumen de 2 líneas en la cabecera)
+    var isPrivateFeed: Bool?
     var feedURL: URL?
     var colorHex: String       // color de la portada mientras no haya imagen real
     var artworkURL: URL?
     var episodes: [Episode]
+
+    mutating func replaceCover(_ url: URL) {
+        for i in episodes.indices where episodes[i].artworkURL == nil || episodes[i].artworkURL == artworkURL {
+            episodes[i].artworkURL = url
+        }
+        artworkURL = url
+    }
 
     // Ajustes individuales del podcast (pantalla de ajustes por podcast)
     var autoDownload: Bool
@@ -54,7 +62,7 @@ struct Podcast: Identifiable, Hashable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, title, author, summary, feedURL, colorHex, artworkURL, episodes
+        case id, title, author, summary, isPrivateFeed, feedURL, colorHex, artworkURL, episodes
         case autoDownload, downloadLimit, sortOrder, continuousDirection
         case notifyNew, autoDeleteOnFinish, downloadFromDate, feedETag, feedLastModified
     }
@@ -69,6 +77,7 @@ struct Podcast: Identifiable, Hashable, Codable {
         title = c.lenient(.title, or: "")
         author = c.lenient(.author, or: "")
         summary = c.lenient(.summary, or: "")
+        isPrivateFeed = c.lenientOptional(Bool.self, .isPrivateFeed)
         feedURL = c.lenientOptional(URL.self, .feedURL)
         colorHex = c.lenient(.colorHex, or: "6B5CE7")
         artworkURL = c.lenientOptional(URL.self, .artworkURL)

@@ -259,7 +259,7 @@ struct DiscoverView: View {
             if let podcast = await PodcastService.fetchPodcast(
                 feedURL: feed, colorHex: colorHexFor(result.collectionName)
             ) {
-                store.subscribe(podcast, downloads: downloads)
+                store.subscribe(podcast, downloads: downloads, directoryCover: result.artwork)
                 followed.insert(result.id)   // solo se marca "seguido" si de verdad se guardó
             } else {
                 errorText = "No se pudo añadir \"\(result.collectionName)\". Revisa tu conexión e inténtalo de nuevo."

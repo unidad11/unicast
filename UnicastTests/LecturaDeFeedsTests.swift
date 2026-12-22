@@ -137,3 +137,19 @@ final class LecturaDeFeedsTests: XCTestCase {
         XCTAssertNotNil(episodios.first { $0.guid == "g2" }?.audioURL)
     }
 }
+
+extension LecturaDeFeedsTests {
+    func testRepararPortadaRespetaLaPropiaDelEpisodio() throws {
+        let xml = feedXML(item: """
+        <image><url>/cover.jpg</url></image><itunes:image href=" "/>
+        <item><title>A</title><enclosure url="https://example.org/a.mp3"/></item>
+        <item><title>B</title><itunes:image href="/b.jpg"/><enclosure url="https://example.org/b.mp3"/></item>
+        """)
+        var podcast = try XCTUnwrap(RSSParser(feedURL: URL(string: "https://example.org/feed")).parse(data: xml))
+        XCTAssertEqual(podcast.artworkURL?.absoluteString, "https://example.org/cover.jpg")
+        let replacement = try XCTUnwrap(URL(string: "https://example.org/new.jpg"))
+        podcast.replaceCover(replacement)
+        XCTAssertEqual(podcast.artworkURL, replacement)
+        XCTAssertEqual(Set(podcast.episodes.compactMap { $0.artworkURL?.lastPathComponent }), ["new.jpg", "b.jpg"])
+    }
+}

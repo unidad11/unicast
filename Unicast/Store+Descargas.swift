@@ -135,7 +135,28 @@ extension AppStore {
     }
 
     /// Sigue un podcast (lo añade a la biblioteca) si no estaba ya.
-    func subscribe(_ podcast: Podcast, downloads: DownloadManager) {
+    func repairCover(_ podcast: Podcast, directoryCover: URL? = nil) async {
+        guard let feed = podcast.feedURL else { return }
+        let old = podcast.artworkURL
+        if let old, await ImageCache.shared.image(for: old) != nil { return }
+        var candidate = directoryCover
+        // Para altas antiguas solo aceptar el mismo feed. Nunca enviar la URL a Apple.
+        if candidate == nil, podcast.isPrivateFeed != true, feed.user == nil, feed.query == nil, !podcast.title.contains("://") {
+            let hits = await PodcastService.search(podcast.title, country: "ES")
+            candidate = hits.first { $0.feed?.securedHTTPS == feed.securedHTTPS }?.artwork
+        }
+        let episodeCover = podcast.episodes.first { $0.artworkURL != nil && $0.artworkURL != old }?.artworkURL
+        for url in [candidate, episodeCover].compactMap({ $0 }) where url != old {
+            guard await ImageCache.shared.image(for: url) != nil else { continue }
+            guard let i = podcasts.firstIndex(where: { $0.id == podcast.id }),
+                  podcasts[i].artworkURL == old else { return }
+            podcasts[i].replaceCover(url)
+            save()
+            return
+        }
+    }
+
+    func subscribe(_ podcast: Podcast, downloads: DownloadManager, directoryCover: URL? = nil) {
         guard !podcasts.contains(where: { $0.title == podcast.title }) else { return }
         var fresh = podcast
         // El límite elegido en Ajustes → "Guardar por defecto". Estaba ahí desde el principio y no
@@ -147,7 +168,9 @@ extension AppStore {
         let base = 4
         fresh.downloadFromDate = byNewest.count >= base ? byNewest[base - 1].publishedAt
                                                         : (byNewest.last?.publishedAt ?? Date())
+        if fresh.artworkURL == nil, let directoryCover { fresh.replaceCover(directoryCover) }
         podcasts.append(fresh)
+        Task { await repairCover(fresh, directoryCover: directoryCover) }
         save()
         applyAutoDownload(for: fresh.id, using: downloads)
     }

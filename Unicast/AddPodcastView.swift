@@ -149,7 +149,8 @@ struct AddPodcastView: View {
                 password: isPrivate ? password : nil
             )
             isAdding = false
-            if let podcast {
+            if var podcast {
+                podcast.isPrivateFeed = isPrivate
                 store.subscribe(podcast, downloads: downloads)
                 dismiss()
             } else {

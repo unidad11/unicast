@@ -114,7 +114,17 @@ extension AppStore {
     func merge(_ fresh: Podcast, into index: Int) -> [Episode] {
         var updated = podcasts[index]
         updated.summary = fresh.summary.isEmpty ? updated.summary : fresh.summary
-        updated.artworkURL = fresh.artworkURL ?? updated.artworkURL
+        // Conservar la portada válida hasta comprobar el cambio del RSS.
+        if let url = fresh.artworkURL, url != updated.artworkURL {
+            let id = updated.id, old = updated.artworkURL
+            Task {
+                guard await ImageCache.shared.image(for: url) != nil,
+                      let i = podcasts.firstIndex(where: { $0.id == id }),
+                      podcasts[i].artworkURL == old else { return }
+                podcasts[i].replaceCover(url)
+                save()
+            }
+        }
 
         // ---- Paso 1: emparejar identidades sueltas ----
         // Cubre dos casos que acaban igual: un episodio guardado que todavía no tiene identificador
@@ -187,6 +197,11 @@ extension AppStore {
             }
         }
 
+        if let cover = updated.artworkURL {
+            for i in newEpisodes.indices where newEpisodes[i].artworkURL == fresh.artworkURL {
+                newEpisodes[i].artworkURL = cover
+            }
+        }
         updated.episodes = newEpisodes + updated.episodes   // los nuevos, primero
         for ei in updated.episodes.indices {
             updated.episodes[ei].artworkURL = updated.episodes[ei].artworkURL?.securedHTTPS

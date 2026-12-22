@@ -5,6 +5,13 @@ extension String {
 }
 
 extension URL {
+    static func cover(_ raw: String, relativeTo feed: URL? = nil) -> URL? {
+        let value = raw.trimmed
+        guard !value.isEmpty, let url = URL(string: value, relativeTo: feed)?.absoluteURL,
+              ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host != nil else { return nil }
+        return url.securedHTTPS
+    }
+
     /// Sube http:// a https:// (iOS bloquea las conexiones sin cifrar); casi todos los
     /// servidores de podcasts e imágenes responden igual de bien por https.
     var securedHTTPS: URL {
@@ -88,7 +95,7 @@ final class RSSParser: NSObject, XMLParserDelegate {
             // es un número positivo y creíble.
             iBytes = attributeDict["length"].flatMap { Int64($0.trimmed) }.flatMap { $0 > 0 ? $0 : nil }
         case "itunes:image":
-            if let href = attributeDict["href"], let url = URL(string: href)?.securedHTTPS {
+            if let href = attributeDict["href"], let url = URL.cover(href, relativeTo: feedURL) {
                 if inItem { iImage = url } else { channelImage = url }
             }
         case "psc:chapter":
@@ -139,7 +146,7 @@ final class RSSParser: NSObject, XMLParserDelegate {
             case "description", "itunes:summary":
                 if channelSummary.isEmpty { channelSummary = value }
             case "url":
-                if inChannelImage, channelImage == nil { channelImage = URL(string: value)?.securedHTTPS }
+                if inChannelImage, channelImage == nil { channelImage = URL.cover(value, relativeTo: feedURL) }
             case "image":
                 inChannelImage = false
             default:

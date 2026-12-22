@@ -159,6 +159,6 @@ struct SearchResult: Decodable, Identifiable, Hashable {
     let trackCount: Int?         // nº de episodios
 
     var id: Int { collectionId }
-    var artwork: URL? { URL(string: artworkUrl600 ?? artworkUrl100 ?? "") }
+    var artwork: URL? { [artworkUrl600, artworkUrl100].compactMap { $0.flatMap { URL.cover($0) } }.first }
     var feed: URL? { feedUrl.flatMap(URL.init(string:)) }
 }

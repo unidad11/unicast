@@ -150,7 +150,13 @@ struct UnicastApp: App {
                     // Carátulas por adelantado, en segundo plano: así cuando se abre la biblioteca ya
                     // están en memoria, reducidas y decodificadas, y no salen "refrescándose" una a una.
                     let caratulas = store.podcasts.compactMap(\.artworkURL)
-                    Task(priority: .utility) { await ImageCache.shared.preload(caratulas) }
+                    Task(priority: .utility) {
+                        await ImageCache.shared.preload(caratulas)
+                        guard !store.isSampleLibrary else { return }
+                        for podcast in store.podcasts {
+                            await store.repairCover(podcast)
+                        }
+                    }
                     // Huérfanos: audio bien descargado que se quedó sin episodio porque un
                     // refresco se cortó a mitad. Los que están descargándose AHORA se excluyen
                     // (siguen en la lista aunque su fichero final aún no exista o esté a medias).
