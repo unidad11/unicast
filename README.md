@@ -34,6 +34,14 @@ tarjetas y estética tipo Brink. Construida **sin dependencias externas** (solo 
   `CreatePlaylistView`, `SearchView` / `AddPodcastView`, `SettingsView` / `BackgroundPickerView`,
   `Components`, `Theme`.
 
+## Widget grande
+"Sigues con" y cuatro podcasts que se eligen manteniendo pulsado el widget → Editar. ▶ y pausa
+funcionan sin abrir la app; tocar la carátula abre el podcast. Código en `UnicastWidget/` y
+`Shared/`. Pruebas de su lógica (sin simulador):
+
+    swiftc Shared/WidgetSummary.swift Shared/EpisodePicker.swift Shared/WidgetLink.swift \
+      Shared/PlaybackRules.swift WidgetTests/main.swift -o /tmp/widgettests && /tmp/widgettests
+
 ## Pendiente (a decidir juntos)
 - Pestaña **Descubrir** (recomendador de podcasts similares): necesita un servicio externo,
   probablemente de pago (Listen Notes / Podchaser). Pendiente de elegir.
