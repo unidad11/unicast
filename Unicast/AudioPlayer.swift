@@ -10,7 +10,9 @@ import Observation
 @Observable
 final class AudioPlayer {
     private(set) var currentEpisode: Episode?
-    private(set) var isPlaying = false
+    private(set) var isPlaying = false {
+        didSet { if oldValue != isPlaying { onPlayingChanged?() } }
+    }
     private(set) var currentTime: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
     /// ¿Lo que suena sale de internet en vez del archivo descargado? Se enseña en el reproductor
@@ -19,6 +21,8 @@ final class AudioPlayer {
 
     @ObservationIgnored private let player = AVPlayer()
     @ObservationIgnored private var timeObserver: Any?
+    /// Se llama al empezar o dejar de sonar (lo usa el widget).
+    @ObservationIgnored var onPlayingChanged: (() -> Void)?
     /// Se llama cuando un episodio llega al final (para autoborrarlo).
     @ObservationIgnored var onFinished: ((UUID) -> Void)?
     /// Se llama para ir guardando la posición: al pausar y cada poco mientras suena.
@@ -176,6 +180,17 @@ final class AudioPlayer {
         }
         isPlaying = true
         updateNowPlaying()
+    }
+
+    /// Espera a que el audio suene de verdad. Desde el widget hay que hacerlo antes de
+    /// devolver el control a iOS, o puede dormir la app sin que haya empezado.
+    func waitUntilPlaying(timeout: TimeInterval) async -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if player.timeControlStatus == .playing { return true }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        return false
     }
 
     func togglePlayPause() {

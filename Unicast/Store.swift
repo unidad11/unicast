@@ -62,6 +62,9 @@ final class AppStore {
     /// en disco pero no se ha podido leer: guardar en ese estado sería sustituirla por nada.
     private(set) var savingBlocked = false
 
+    /// Se llama tras cada guardado (lo usa el widget para ponerse al día).
+    @ObservationIgnored var onSaved: (() -> Void)?
+
     // Reproductor
     var nowPlaying: Episode?
     var isPlaying: Bool = false
@@ -205,5 +208,6 @@ final class AppStore {
     func save() {
         guard !savingBlocked else { return }
         Persistence.save(snapshot())
+        onSaved?()
     }
 }

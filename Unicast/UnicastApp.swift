@@ -83,6 +83,8 @@ struct UnicastApp: App {
         // Al revés —que es como estaba, con esto en `.onAppear`— el repaso daba por perdidos
         // episodios cuyo mp3 seguía vivo en la carpeta antigua, los marcaba "no descargado" y los
         // volvía a bajar enteros.
+        // Todo esto va aquí y no en `.onAppear`: al arrancar desde el widget no hay pantalla.
+        Self.connectPlayer(audioPlayer, to: store)
         DownloadManager.migrateLegacyFiles()
         DownloadManager.cleanUpInvalidFiles()
         // El repaso espera a saber qué tiene iOS en vuelo. Antes se lanzaba justo después de pedir
@@ -91,6 +93,52 @@ struct UnicastApp: App {
         downloadManager.attachBackgroundSession {
             store.reconcileDownloads(using: downloadManager)
         }
+    }
+
+    /// Une el reproductor con la biblioteca y con el widget.
+    @MainActor
+    private static func connectPlayer(_ player: AudioPlayer, to store: AppStore) {
+        // Guarda la posición al pausar y cada poco mientras suena.
+        player.onPositionUpdate = { id, time in
+            store.updatePlaybackPosition(id, time)
+            store.save()
+        }
+        // Los capítulos (JSON aparte) se guardan para no volver a descargarlos.
+        player.onChaptersLoaded = { id, chapters in
+            store.setChapters(chapters, for: id)
+        }
+        // Reproducción continua + autoborrado al terminar.
+        player.onFinished = { id in
+            let next = store.nextEpisode(after: id)
+            store.handleFinished(id)
+            if let next {
+                let episode = store.enrich(next)
+                store.nowPlaying = episode
+                player.play(episode)
+            }
+        }
+        store.onSaved = { WidgetBridge.publish(store: store, player: player) }
+        player.onPlayingChanged = { WidgetBridge.publish(store: store, player: player) }
+        WidgetPlayback.handler = { id in await toggleFromWidget(id, player: player, store: store) }
+    }
+
+    /// ▶ / pausa pedido desde el widget.
+    @MainActor
+    private static func toggleFromWidget(_ id: UUID, player: AudioPlayer, store: AppStore) async {
+        if player.isPlaying, player.currentEpisode?.id == id {
+            player.togglePlayPause()
+            return
+        }
+        guard let found = store.episode(id: id) else {
+            WidgetBridge.publish(store: store, player: player)
+            return
+        }
+        let episode = store.enrich(found)
+        store.nowPlaying = episode
+        player.play(episode)
+        // Sin conexión y sin descarga no llega a sonar: que no quede marcado como sonando.
+        if await !player.waitUntilPlaying(timeout: 8), player.isPlaying { player.togglePlayPause() }
+        store.save()
     }
 
     var body: some Scene {
@@ -168,27 +216,9 @@ struct UnicastApp: App {
                         DownloadManager.cleanUpOrphans(validEpisodeIDs: validIDs)
                     }
                     // Recuerda el último episodio (lo deja listo, en pausa).
-                    if let episode = store.nowPlaying { audioPlayer.prepare(store.enrich(episode)) }
-                    // Guarda la posición al pausar y cada poco mientras suena. Antes solo se
-                    // guardaba al salir de la app, así que un cierre inesperado perdía el sitio.
-                    audioPlayer.onPositionUpdate = { id, time in
-                        store.updatePlaybackPosition(id, time)
-                        store.save()
-                    }
-                    // El reproductor pide los capítulos (JSON aparte) en cuanto prepara el episodio;
-                    // aquí se guardan para no volver a descargarlos la próxima vez.
-                    audioPlayer.onChaptersLoaded = { id, chapters in
-                        store.setChapters(chapters, for: id)
-                    }
-                    // Reproducción continua + autoborrado al terminar.
-                    audioPlayer.onFinished = { id in
-                        let next = store.nextEpisode(after: id)
-                        store.handleFinished(id)
-                        if let next {
-                            let ep = store.enrich(next)
-                            store.nowPlaying = ep
-                            audioPlayer.play(ep)
-                        }
+                    // Si el widget ya puso algo en marcha, no se toca.
+                    if audioPlayer.currentEpisode == nil, let episode = store.nowPlaying {
+                        audioPlayer.prepare(store.enrich(store.episode(id: episode.id) ?? episode))
                     }
                     // Al tocar la notificación de descarga, reproduce ese episodio (como Overcast).
                     notificationDelegate.store = store
