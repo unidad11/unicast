@@ -1,0 +1,45 @@
+import Foundation
+
+// Pruebas de la lógica del widget. Se compilan con swiftc en el Mac (no hay simulador).
+
+func check(_ condition: Bool, _ name: String) {
+    if !condition { print("FALLA: \(name)"); exit(1) }
+}
+
+/// Episodio de prueba: `day` es la antigüedad (mayor = más nuevo).
+func candidate(_ day: Double, position: TimeInterval = 0, played: Bool = false,
+               audio: Bool = true) -> EpisodeCandidate {
+    EpisodeCandidate(id: UUID(), publishedAt: Date(timeIntervalSince1970: day * 86_400),
+                     position: position, isPlayed: played, hasAudio: audio)
+}
+
+let old = candidate(1), new = candidate(3), half = candidate(2, position: 60)
+
+check(pickEpisode(from: [old, new, half], nowPlayingID: old.id) == old.id, "gana lo que suena")
+let heard = candidate(1, played: true)
+check(pickEpisode(from: [heard, new], nowPlayingID: heard.id) == new.id, "lo ya oído no cuenta")
+check(pickEpisode(from: [old, new, half], nowPlayingID: nil) == half.id, "gana el que está a medias")
+check(pickEpisode(from: [old, new], nowPlayingID: UUID()) == new.id, "el más nuevo sin escuchar")
+check(pickEpisode(from: [candidate(9, audio: false), old], nowPlayingID: nil) == old.id, "sin audio no")
+check(pickEpisode(from: [heard], nowPlayingID: nil) == nil, "todo escuchado")
+check(pickEpisode(from: [], nowPlayingID: nil) == nil, "sin episodios")
+
+check(remainingMinutes(duration: 1500, position: 130) == 23, "minutos redondeados arriba")
+check(remainingMinutes(duration: 0, position: 0) == nil, "sin duración")
+check(remainingMinutes(duration: 100, position: 200) == 0, "nunca negativo")
+
+let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+let file = folder.appendingPathComponent("summary.json")
+check(WidgetSummary.load(from: file) == .empty, "sin fichero")
+let item = WidgetItem(episodeID: UUID(), podcastID: UUID(), podcastTitle: "P",
+                      episodeTitle: "E", remainingMinutes: 5)
+let summary = WidgetSummary(current: item,
+                            podcasts: [WidgetPodcast(id: item.podcastID, title: "P",
+                                                     colorHex: "6B5CE7", next: item)],
+                            playingEpisodeID: item.episodeID)
+try summary.save(to: file)
+check(WidgetSummary.load(from: file) == summary, "guardar y cargar")
+try Data("basura".utf8).write(to: file)
+check(WidgetSummary.load(from: file) == .empty, "fichero corrupto")
+print("OK")
