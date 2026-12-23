@@ -7,12 +7,17 @@ struct EpisodeCandidate {
     let position: TimeInterval
     let isPlayed: Bool
     let hasAudio: Bool
+    let isDownloaded: Bool
+
+    /// Por escuchar, como lo entiende la app: descargado o a medias, y sin terminar. Lo antiguo
+    /// que nunca se descargó no cuenta, aunque no esté marcado como escuchado.
+    var isPending: Bool { !isPlayed && hasAudio && (isDownloaded || position > 0) }
 }
 
 /// Lo que suena; si no, el último que se escuchó de ese podcast; si no, el más nuevo a medias;
 /// si no, el más nuevo sin escuchar.
 func pickEpisode(from episodes: [EpisodeCandidate], nowPlayingID: UUID?, lastPlayedID: UUID? = nil) -> UUID? {
-    let pending = episodes.filter { !$0.isPlayed && $0.hasAudio }
+    let pending = episodes.filter(\.isPending)
     if let playing = pending.first(where: { $0.id == nowPlayingID }) { return playing.id }
     if let last = pending.first(where: { $0.id == lastPlayedID }) { return last.id }
     let started = pending.filter { $0.position > 0 }

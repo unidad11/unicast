@@ -1,11 +1,8 @@
 import Foundation
 
-/// Los capítulos que ofrece el widget: los más nuevos y, además, los que estén a medias.
-func listEpisodes(from episodes: [EpisodeCandidate], recent: Int = 20) -> [UUID] {
-    let newest = episodes.filter(\.hasAudio).sorted { $0.publishedAt > $1.publishedAt }
-    return newest.enumerated()
-        .filter { $0.offset < recent || ($0.element.position > 0 && !$0.element.isPlayed) }
-        .map(\.element.id)
+/// Los capítulos que ofrece el widget: solo los que quedan por escuchar, los nuevos primero.
+func listEpisodes(from episodes: [EpisodeCandidate]) -> [UUID] {
+    episodes.filter(\.isPending).sorted { $0.publishedAt > $1.publishedAt }.map(\.id)
 }
 
 /// Un tramo de una lista, porque un widget no se puede deslizar.

@@ -51,11 +51,17 @@ struct EpisodeListView: View {
         VStack(spacing: 4) {
             header
             Divider()
+            if shown.items.isEmpty {
+                Text("Al día: no te queda ninguno por escuchar")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
             ForEach(shown.items) { episode in
                 row(episode).frame(maxHeight: .infinity)
             }
             // Los huecos mantienen las filas a la misma altura en la última página.
-            ForEach(shown.items.count..<Self.pageSize, id: \.self) { _ in
+            ForEach(shown.items.count..<(shown.items.isEmpty ? 0 : Self.pageSize), id: \.self) { _ in
                 Color.clear.frame(maxHeight: .infinity)
             }
             footer(shown)
@@ -82,10 +88,9 @@ struct EpisodeListView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(episode.title)
                     .font(.caption)
-                    .foregroundStyle(episode.isPlayed ? .secondary : .primary)
                     .lineLimit(2)
-                if episode.isStarted || episode.isPlayed {
-                    Text(episode.isPlayed ? "Escuchado" : "A medias")
+                if episode.isStarted {
+                    Text("A medias")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

@@ -37,7 +37,7 @@ tarjetas y estética tipo Brink. Construida **sin dependencias externas** (solo 
 ## Widget grande
 "Sigues con" y cuatro podcasts que se eligen manteniendo pulsado el widget → Editar. ▶ y pausa
 funcionan sin abrir la app; tocar la carátula abre el podcast y tocar el nombre enseña sus capítulos
-dentro del widget (los 20 más nuevos y los que estén a medias, de cinco en cinco). Código en `UnicastWidget/` y
+dentro del widget (solo los que quedan por escuchar: descargados o a medias, de cinco en cinco). Código en `UnicastWidget/` y
 `Shared/`. Pruebas de su lógica (sin simulador):
 
     swiftc Shared/WidgetSummary.swift Shared/EpisodePicker.swift Shared/EpisodeList.swift Shared/WidgetLink.swift \

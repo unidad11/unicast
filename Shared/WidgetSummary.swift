@@ -14,7 +14,6 @@ struct WidgetEpisode: Codable, Equatable, Identifiable {
     let id: UUID
     let title: String
     let isStarted: Bool
-    let isPlayed: Bool
 }
 
 /// Un podcast seguido y el episodio que sonaría al tocar ▶.

@@ -8,9 +8,9 @@ func check(_ condition: Bool, _ name: String) {
 
 /// Episodio de prueba: `day` es la antigüedad (mayor = más nuevo).
 func candidate(_ day: Double, position: TimeInterval = 0, played: Bool = false,
-               audio: Bool = true) -> EpisodeCandidate {
+               audio: Bool = true, downloaded: Bool = true) -> EpisodeCandidate {
     EpisodeCandidate(id: UUID(), publishedAt: Date(timeIntervalSince1970: day * 86_400),
-                     position: position, isPlayed: played, hasAudio: audio)
+                     position: position, isPlayed: played, hasAudio: audio, isDownloaded: downloaded)
 }
 
 let old = candidate(1), new = candidate(3), half = candidate(2, position: 60)
@@ -72,13 +72,13 @@ check(!hasStarted(from: started, to: PlaybackSample(itemReady: true, seekPending
 var requests = RequestCounter()
 let first = requests.next(), second = requests.next()
 check(!requests.isLatest(first) && requests.isLatest(second), "solo manda la última petición")
-// Lista de capítulos: los 20 más nuevos, más los que estén a medias aunque sean viejos.
-let many = (1...30).map { candidate(Double($0)) }
-let oldHalf = candidate(0.5, position: 40)
-let listed = listEpisodes(from: many + [oldHalf, candidate(40, audio: false)])
-check(listed.count == 21, "20 nuevos y el viejo a medias")
-check(listed.first == many.last?.id, "el más nuevo arriba")
-check(listed.last == oldHalf.id, "el viejo a medias al final")
+// Solo lo que queda por escuchar: descargado o a medias, y sin terminar.
+let ancient = candidate(8, downloaded: false)
+let streamed = candidate(1, position: 40, downloaded: false)
+check(pickEpisode(from: [ancient], nowPlayingID: nil) == nil, "lo antiguo sin descargar no está pendiente")
+check(listEpisodes(from: [ancient, heard]).isEmpty, "al día: lista vacía")
+check(listEpisodes(from: [old, ancient, new, heard, streamed]) == [new.id, old.id, streamed.id],
+      "descargados y a medias, del más nuevo al más viejo")
 
 let numbers = Array(1...12)
 check(page(of: numbers, at: 0, size: 5) == ListPage(items: [1, 2, 3, 4, 5], index: 0, hasPrevious: false, hasNext: true), "primera página")

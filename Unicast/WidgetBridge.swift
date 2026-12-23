@@ -65,7 +65,8 @@ enum WidgetBridge {
     private static func candidates(of podcast: Podcast) -> [EpisodeCandidate] {
         podcast.episodes.map {
             EpisodeCandidate(id: $0.id, publishedAt: $0.publishedAt, position: $0.playbackPosition,
-                             isPlayed: $0.isPlayed, hasAudio: $0.audioURL != nil || $0.isDownloaded)
+                             isPlayed: $0.isPlayed, hasAudio: $0.audioURL != nil || $0.isDownloaded,
+                             isDownloaded: $0.isDownloaded)
         }
     }
 
@@ -73,8 +74,7 @@ enum WidgetBridge {
     private static func episodeList(of podcast: Podcast) -> [WidgetEpisode] {
         let byID = Dictionary(podcast.episodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return listEpisodes(from: candidates(of: podcast)).compactMap { byID[$0] }.map {
-            WidgetEpisode(id: $0.id, title: $0.title,
-                          isStarted: $0.playbackPosition > 0 && !$0.isPlayed, isPlayed: $0.isPlayed)
+            WidgetEpisode(id: $0.id, title: $0.title, isStarted: $0.playbackPosition > 0)
         }
     }
 
