@@ -72,4 +72,21 @@ check(!hasStarted(from: started, to: PlaybackSample(itemReady: true, seekPending
 var requests = RequestCounter()
 let first = requests.next(), second = requests.next()
 check(!requests.isLatest(first) && requests.isLatest(second), "solo manda la última petición")
+// Lista de capítulos: los 20 más nuevos, más los que estén a medias aunque sean viejos.
+let many = (1...30).map { candidate(Double($0)) }
+let oldHalf = candidate(0.5, position: 40)
+let listed = listEpisodes(from: many + [oldHalf, candidate(40, audio: false)])
+check(listed.count == 21, "20 nuevos y el viejo a medias")
+check(listed.first == many.last?.id, "el más nuevo arriba")
+check(listed.last == oldHalf.id, "el viejo a medias al final")
+
+let numbers = Array(1...12)
+check(page(of: numbers, at: 0, size: 5) == ListPage(items: [1, 2, 3, 4, 5], index: 0, hasPrevious: false, hasNext: true), "primera página")
+check(page(of: numbers, at: 2, size: 5) == ListPage(items: [11, 12], index: 2, hasPrevious: true, hasNext: false), "última página")
+check(page(of: numbers, at: 9, size: 5).index == 2, "página fuera de rango")
+check(page(of: [Int](), at: 0, size: 5).items.isEmpty, "lista vacía")
+
+let previous = "{\"podcasts\":[{\"id\":\"\(UUID().uuidString)\",\"title\":\"P\",\"colorHex\":\"000000\"}]}"
+try Data(previous.utf8).write(to: file)
+check(WidgetSummary.load(from: file).podcasts.count == 1, "un resumen anterior se sigue leyendo")
 print("OK")

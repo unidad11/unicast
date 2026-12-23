@@ -9,6 +9,9 @@ struct UnicastWidgetView: View {
         if entry.summary.podcasts.isEmpty {
             Text("Abre Unicast una vez")
                 .foregroundStyle(.secondary)
+        } else if let podcast = browsed {
+            EpisodeListView(podcast: podcast, pageIndex: entry.page,
+                            playingID: entry.summary.playingEpisodeID)
         } else {
             VStack(spacing: 6) {
                 currentRow
@@ -20,6 +23,12 @@ struct UnicastWidgetView: View {
                 }
             }
         }
+    }
+
+    /// El podcast abierto en modo lista, solo si este widget lo tiene elegido.
+    private var browsed: WidgetPodcast? {
+        guard let id = entry.browsedID, entry.selectedIDs.contains(id) else { return nil }
+        return entry.summary.podcasts.first { $0.id == id }
     }
 
     private var currentRow: some View {
@@ -59,17 +68,24 @@ struct PodcastRow: View {
     var body: some View {
         if let podcast {
             HStack(spacing: 10) {
+                // La carátula abre la app; el nombre enseña los capítulos aquí mismo.
                 Link(destination: podcastURL(podcast.id)) {
-                    HStack(spacing: 10) {
-                        Cover(podcast: podcast)
+                    Cover(podcast: podcast)
+                }
+                Button(intent: BrowseIntent(podcastID: podcast.id)) {
+                    HStack(spacing: 4) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(podcast.title).font(.subheadline.bold()).lineLimit(1)
                             Text(podcast.next?.episodeTitle ?? "Al día")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
                     }
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 if let next = podcast.next {
                     PlayButton(episodeID: next.episodeID, isPlaying: playingID == next.episodeID)
                 }
@@ -109,12 +125,13 @@ struct Cover: View {
 struct PlayButton: View {
     let episodeID: UUID
     let isPlaying: Bool
+    var size: CGFloat = 44
 
     var body: some View {
         Button(intent: TogglePlaybackIntent(episodeID: episodeID)) {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .font(.body)
-                .frame(width: 44, height: 44)
+                .frame(width: size, height: size)
                 .background(Circle().fill(.quaternary))
         }
         .buttonStyle(.plain)

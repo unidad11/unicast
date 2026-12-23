@@ -6,6 +6,8 @@ struct UnicastEntry: TimelineEntry {
     let date: Date
     let summary: WidgetSummary
     let selectedIDs: [UUID?]
+    var browsedID: UUID? = nil
+    var page = 0
 }
 
 /// Lee el resumen. Solo se recarga cuando la app avisa.
@@ -24,7 +26,8 @@ struct UnicastProvider: AppIntentTimelineProvider {
 
     private func entry(_ configuration: SelectPodcastsIntent) -> UnicastEntry {
         let summary = SharedContainer.summaryFile.map { WidgetSummary.load(from: $0) } ?? .empty
-        return UnicastEntry(date: .now, summary: summary, selectedIDs: configuration.selectedIDs)
+        return UnicastEntry(date: .now, summary: summary, selectedIDs: configuration.selectedIDs,
+                            browsedID: BrowseState.podcastID, page: BrowseState.page)
     }
 }
 

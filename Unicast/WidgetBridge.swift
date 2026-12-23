@@ -49,20 +49,33 @@ enum WidgetBridge {
                 current = item(episode, of: podcast)
             }
             return WidgetPodcast(id: podcast.id, title: podcast.title, colorHex: podcast.colorHex,
-                                 next: nextItem(of: podcast, nowPlayingID: playingNow))
+                                 next: nextItem(of: podcast, nowPlayingID: playingNow),
+                                 episodes: episodeList(of: podcast))
         }
         return WidgetSummary(current: current, podcasts: podcasts,
                              playingEpisodeID: player.isPlaying ? player.currentEpisode?.id : nil)
     }
 
     private static func nextItem(of podcast: Podcast, nowPlayingID: UUID?) -> WidgetItem? {
-        let candidates = podcast.episodes.map {
+        let id = pickEpisode(from: candidates(of: podcast), nowPlayingID: nowPlayingID,
+                             lastPlayedID: lastPlayed[podcast.id.uuidString].flatMap(UUID.init(uuidString:)))
+        return podcast.episodes.first { $0.id == id }.map { item($0, of: podcast) }
+    }
+
+    private static func candidates(of podcast: Podcast) -> [EpisodeCandidate] {
+        podcast.episodes.map {
             EpisodeCandidate(id: $0.id, publishedAt: $0.publishedAt, position: $0.playbackPosition,
                              isPlayed: $0.isPlayed, hasAudio: $0.audioURL != nil || $0.isDownloaded)
         }
-        let id = pickEpisode(from: candidates, nowPlayingID: nowPlayingID,
-                             lastPlayedID: lastPlayed[podcast.id.uuidString].flatMap(UUID.init(uuidString:)))
-        return podcast.episodes.first { $0.id == id }.map { item($0, of: podcast) }
+    }
+
+    /// Los capítulos que se pueden elegir dentro del widget.
+    private static func episodeList(of podcast: Podcast) -> [WidgetEpisode] {
+        let byID = Dictionary(podcast.episodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return listEpisodes(from: candidates(of: podcast)).compactMap { byID[$0] }.map {
+            WidgetEpisode(id: $0.id, title: $0.title,
+                          isStarted: $0.playbackPosition > 0 && !$0.isPlayed, isPlayed: $0.isPlayed)
+        }
     }
 
     private static func item(_ episode: Episode, of podcast: Podcast) -> WidgetItem {

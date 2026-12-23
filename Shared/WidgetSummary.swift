@@ -9,12 +9,22 @@ struct WidgetItem: Codable, Equatable {
     let remainingMinutes: Int?
 }
 
+/// Un capítulo en la lista de un podcast.
+struct WidgetEpisode: Codable, Equatable, Identifiable {
+    let id: UUID
+    let title: String
+    let isStarted: Bool
+    let isPlayed: Bool
+}
+
 /// Un podcast seguido y el episodio que sonaría al tocar ▶.
 struct WidgetPodcast: Codable, Equatable, Identifiable {
     let id: UUID
     let title: String
     let colorHex: String
     let next: WidgetItem?
+    /// Opcional para que un resumen guardado por una versión anterior se siga leyendo.
+    var episodes: [WidgetEpisode]? = nil
 }
 
 /// Resumen pequeño que la app deja en el App Group para que lo lea el widget.
