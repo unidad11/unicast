@@ -85,6 +85,8 @@ struct UnicastApp: App {
         // volvía a bajar enteros.
         // Todo esto va aquí y no en `.onAppear`: al arrancar desde el widget no hay pantalla.
         Self.connectPlayer(audioPlayer, to: store)
+        // Deja los datos del widget listos con solo abrir la app, sin esperar a que se guarde algo.
+        WidgetBridge.publish(store: store, player: audioPlayer)
         DownloadManager.migrateLegacyFiles()
         DownloadManager.cleanUpInvalidFiles()
         // El repaso espera a saber qué tiene iOS en vuelo. Antes se lanzaba justo después de pedir
