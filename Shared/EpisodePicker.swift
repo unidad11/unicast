@@ -9,10 +9,12 @@ struct EpisodeCandidate {
     let hasAudio: Bool
 }
 
-/// Lo que suena; si no, el más nuevo a medias; si no, el más nuevo sin escuchar.
-func pickEpisode(from episodes: [EpisodeCandidate], nowPlayingID: UUID?) -> UUID? {
+/// Lo que suena; si no, el último que se escuchó de ese podcast; si no, el más nuevo a medias;
+/// si no, el más nuevo sin escuchar.
+func pickEpisode(from episodes: [EpisodeCandidate], nowPlayingID: UUID?, lastPlayedID: UUID? = nil) -> UUID? {
     let pending = episodes.filter { !$0.isPlayed && $0.hasAudio }
     if let playing = pending.first(where: { $0.id == nowPlayingID }) { return playing.id }
+    if let last = pending.first(where: { $0.id == lastPlayedID }) { return last.id }
     let started = pending.filter { $0.position > 0 }
     let pool = started.isEmpty ? pending : started
     return pool.max { $0.publishedAt < $1.publishedAt }?.id

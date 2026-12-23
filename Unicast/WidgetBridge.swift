@@ -6,17 +6,34 @@ import WidgetKit
 enum WidgetBridge {
     private static let coverSize: CGFloat = 180
     private static var isCopyingCovers = false
+    /// Por cada podcast, el último episodio que sonó (id de podcast → id de episodio).
+    private static let lastPlayedKey = "widgetLastPlayedByPodcast"
 
     /// Escribe el resumen y recarga el widget solo si ha cambiado.
     static func publish(store: AppStore, player: AudioPlayer) {
         // Con la biblioteca de ejemplo no se pisa lo que ya hubiera.
         guard !store.isSampleLibrary, let file = SharedContainer.summaryFile else { return }
+        rememberLastPlayed(store: store, player: player)
         let summary = makeSummary(store: store, player: player)
         if summary != WidgetSummary.load(from: file) {
             try? summary.save(to: file)
             reload()
         }
         copyCovers(of: store.podcasts)
+    }
+
+    private static var lastPlayed: [String: String] {
+        UserDefaults.standard.dictionary(forKey: lastPlayedKey) as? [String: String] ?? [:]
+    }
+
+    /// Apunta lo que está sonando, para que ▶ en su podcast vuelva justo a ese episodio.
+    private static func rememberLastPlayed(store: AppStore, player: AudioPlayer) {
+        guard player.isPlaying, let id = player.currentEpisode?.id,
+              let podcast = store.podcasts.first(where: { $0.episodes.contains { $0.id == id } }) else { return }
+        var map = lastPlayed
+        guard map[podcast.id.uuidString] != id.uuidString else { return }
+        map[podcast.id.uuidString] = id.uuidString
+        UserDefaults.standard.set(map, forKey: lastPlayedKey)
     }
 
     private static func reload() {
@@ -43,7 +60,8 @@ enum WidgetBridge {
             EpisodeCandidate(id: $0.id, publishedAt: $0.publishedAt, position: $0.playbackPosition,
                              isPlayed: $0.isPlayed, hasAudio: $0.audioURL != nil || $0.isDownloaded)
         }
-        let id = pickEpisode(from: candidates, nowPlayingID: nowPlayingID)
+        let id = pickEpisode(from: candidates, nowPlayingID: nowPlayingID,
+                             lastPlayedID: lastPlayed[podcast.id.uuidString].flatMap(UUID.init(uuidString:)))
         return podcast.episodes.first { $0.id == id }.map { item($0, of: podcast) }
     }
 

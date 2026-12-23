@@ -24,6 +24,15 @@ check(pickEpisode(from: [candidate(9, audio: false), old], nowPlayingID: nil) ==
 check(pickEpisode(from: [heard], nowPlayingID: nil) == nil, "todo escuchado")
 check(pickEpisode(from: [], nowPlayingID: nil) == nil, "sin episodios")
 
+// Varios a medias: gana el último que se escuchó, no el más nuevo.
+let listened = candidate(2, position: 300), newerHalf = candidate(5, position: 900)
+check(pickEpisode(from: [listened, newerHalf], nowPlayingID: nil, lastPlayedID: listened.id) == listened.id,
+      "gana el último escuchado de ese podcast")
+check(pickEpisode(from: [listened, newerHalf], nowPlayingID: newerHalf.id, lastPlayedID: listened.id) == newerHalf.id,
+      "lo que está cargado manda")
+check(pickEpisode(from: [heard, newerHalf], nowPlayingID: nil, lastPlayedID: heard.id) == newerHalf.id,
+      "si el último ya se terminó, no cuenta")
+
 check(remainingMinutes(duration: 1500, position: 130) == 23, "minutos redondeados arriba")
 check(remainingMinutes(duration: 0, position: 0) == nil, "sin duración")
 check(remainingMinutes(duration: 100, position: 200) == 0, "nunca negativo")
